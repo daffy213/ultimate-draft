@@ -1,0 +1,1112 @@
+<!DOCTYPE html>
+<html lang="el" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Football Draft & Champions League Simulator — Season 4 (Active Players)</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            ucl: {
+              dark: '#04091a',
+              navy: '#0a1433',
+              card: '#0f1d45',
+              border: '#1e3268',
+              gold: '#d4af37',
+              cyan: '#00d4ff',
+              emerald: '#10b981'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #04091a;
+      background-image: 
+        radial-gradient(ellipse at 50% -20%, rgba(16, 68, 175, 0.35), transparent 65%),
+        radial-gradient(ellipse at 85% 30%, rgba(212, 175, 55, 0.08), transparent 50%),
+        radial-gradient(ellipse at 15% 80%, rgba(16, 185, 129, 0.08), transparent 50%);
+      color: #f1f5f9;
+      min-height: 100vh;
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #060d24;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1e3268;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #3352a3;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% {
+        box-shadow: 0 0 20px rgba(16, 185, 129, 0.45), 0 0 40px rgba(212, 175, 55, 0.25);
+      }
+      50% {
+        box-shadow: 0 0 32px rgba(16, 185, 129, 0.75), 0 0 60px rgba(212, 175, 55, 0.45);
+      }
+    }
+
+    .sim-btn-glow {
+      animation: pulseGlow 2.4s infinite ease-in-out;
+    }
+
+    .stadium-grid-bg {
+      background-size: 32px 32px;
+      background-image: linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+                        linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+    }
+  </style>
+</head>
+<body class="stadium-grid-bg antialiased selection:bg-amber-400 selection:text-slate-950">
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none">
+    <div class="flex items-center gap-3 bg-slate-900/95 border border-emerald-500/50 text-white px-4 py-3 rounded-2xl shadow-2xl backdrop-blur-md">
+      <span class="flex h-7 w-7 items-center justify-center rounded-full bg-emerald-500/20 text-emerald-400">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+      </span>
+      <span id="toast-message" class="text-sm font-medium">Αντιγράφηκε στο πρόχειρο!</span>
+    </div>
+  </div>
+
+  <!-- Main Container -->
+  <div class="max-w-[1440px] mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-5">
+
+    <!-- TOP HEADER BAR -->
+    <header class="bg-ucl-navy/90 border border-ucl-border/80 rounded-2xl p-4 sm:p-5 shadow-2xl backdrop-blur-md">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        
+        <!-- Brand & Mode Info -->
+        <div class="flex items-start sm:items-center gap-3.5">
+          <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-400 via-yellow-500 to-amber-700 p-[1px] shrink-0 shadow-lg shadow-amber-500/20">
+            <div class="w-full h-full bg-slate-950 rounded-2xl flex items-center justify-center">
+              <svg class="w-6 h-6 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+              </svg>
+            </div>
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h1 class="text-base sm:text-xl font-extrabold tracking-tight text-white">
+                CHAMPIONS LEAGUE DRAFT — SEASON 4
+              </h1>
+              <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                Active Players (Prime)
+              </span>
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30">
+                Season 4 Pool • 0 Repeats
+              </span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-400 mt-0.5">
+              4 GMs • Budget $35 • 11 Sections • Χωρίς κοινές επιλογές
+            </p>
+          </div>
+        </div>
+
+        <!-- Status Counters & Controls -->
+        <div class="flex flex-wrap items-center gap-2.5 sm:gap-3">
+          <div class="flex items-center gap-2 bg-slate-950/70 border border-ucl-border rounded-xl px-3.5 py-2">
+            <div>
+              <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Ενεργό Section</div>
+              <div id="header-section-counter" class="text-sm sm:text-base font-extrabold text-amber-400">Section 1 / 11</div>
+            </div>
+            <div class="h-7 w-[1px] bg-ucl-border mx-1"></div>
+            <div>
+              <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Συνολικά Picks</div>
+              <div id="header-pick-counter" class="text-sm sm:text-base font-extrabold text-white">Pick 1 / 44</div>
+            </div>
+          </div>
+
+          <button id="undo-btn" onclick="undoLastPick()" disabled
+            class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800/90 hover:bg-slate-700 disabled:opacity-40 disabled:pointer-events-none text-slate-200 border border-slate-700 transition cursor-pointer">
+            <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 15L3 9m0 0l6-6M3 9h12a6 6 0 010 12h-3"/>
+            </svg>
+            Αναίρεση
+          </button>
+
+          <button onclick="copyAllRosters()"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-blue-600/20 hover:bg-blue-600/35 text-blue-200 border border-blue-500/40 transition cursor-pointer">
+            <svg class="w-4 h-4 text-blue-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+            </svg>
+            Αντιγραφή Ρόστερ
+          </button>
+        </div>
+      </div>
+
+      <!-- ON THE CLOCK BANNER -->
+      <div id="on-the-clock-banner" class="mt-4 pt-4 border-t border-ucl-border/70"></div>
+    </header>
+
+    <!-- SECTION NAVIGATION STRIP & ROUND ORDER -->
+    <section class="bg-ucl-navy/80 border border-ucl-border/80 rounded-2xl p-3.5 sm:p-4 shadow-xl">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-3">
+        <div class="flex items-center gap-2">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Πλοήγηση Sections:</span>
+          <span id="viewing-badge" class="text-xs font-semibold px-2 py-0.5 rounded-md bg-blue-500/20 text-blue-300 border border-blue-500/30">
+            Προβολή Ενεργού Section
+          </span>
+        </div>
+        <div id="section-order-bar" class="flex flex-wrap items-center gap-1.5 text-xs"></div>
+      </div>
+
+      <div id="section-pills" class="grid grid-cols-4 sm:grid-cols-6 lg:grid-cols-11 gap-2"></div>
+    </section>
+
+    <!-- CENTER DRAFT ARENA -->
+    <main id="draft-arena" class="bg-ucl-navy/85 border border-ucl-border rounded-2xl p-4 sm:p-6 shadow-2xl"></main>
+
+    <!-- 4-TEAM GM DASHBOARD GRID -->
+    <section class="space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2 px-1">
+        <h2 class="text-sm sm:text-base font-extrabold uppercase tracking-wider text-slate-300 flex items-center gap-2">
+          <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
+          </svg>
+          Ρόστερ & Ταμεία των 4 GMs (Season 4)
+        </h2>
+        <span class="text-xs text-slate-400">Αρχικό Budget: $35 • Όριο: 11 παίκτες • Champions: AC Milan (S1), Chelsea (S2), Liverpool (S3)</span>
+      </div>
+
+      <div id="teams-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4"></div>
+    </section>
+
+  </div>
+
+  <!-- SIMULATION SUMMARY MODAL -->
+  <div id="summary-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/85 backdrop-blur-md p-3 sm:p-6">
+    <div class="bg-ucl-navy border border-amber-500/40 rounded-3xl max-w-3xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="p-5 sm:p-6 border-b border-ucl-border flex items-center justify-between bg-gradient-to-r from-slate-900 via-ucl-navy to-slate-900">
+        <div>
+          <span class="inline-block text-[11px] font-bold uppercase tracking-widest text-emerald-400 mb-1">Season 4 Draft Ολοκληρώθηκε • 44/44 Επιλογές</span>
+          <h3 class="text-lg sm:text-xl font-extrabold text-white">Έτοιμοι για το Champions League (Season 4)!</h3>
+        </div>
+        <button onclick="closeSummaryModal()" class="p-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 transition cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="p-5 sm:p-6 overflow-y-auto space-y-4">
+        <div class="bg-emerald-500/10 border border-emerald-500/30 rounded-2xl p-4 text-sm text-emerald-200 leading-relaxed">
+          <strong class="text-emerald-300">Επόμενο Βήμα:</strong> Πατήστε το κουμπί <strong>«Αντιγραφή Αποτελεσμάτων Draft»</strong> παρακάτω και κάντε επικόλληση (Paste) το κείμενο στη συνομιλία, ώστε να επιβεβαιώσουμε τις ενδεκάδες της Σεζόν 4, να δούμε την τακτική ανάλυση και να ξεκινήσει η προσομοίωση του Champions League των 36 ομάδων!
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Τελική Σύνοψη Ρόστερ Season 4 (Έτοιμη για αποστολή):</label>
+          <textarea id="summary-textarea" readonly rows="13"
+            class="w-full bg-slate-950/90 border border-ucl-border rounded-2xl p-4 text-xs sm:text-sm font-mono text-slate-200 focus:outline-none focus:border-amber-400"></textarea>
+        </div>
+      </div>
+
+      <div class="p-4 sm:p-5 border-t border-ucl-border bg-slate-950/60 flex flex-col sm:flex-row items-center justify-end gap-3">
+        <button onclick="closeSummaryModal()" class="w-full sm:w-auto px-4 py-2.5 rounded-xl text-sm font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 transition cursor-pointer">
+          Επιστροφή στο Ταμπλό
+        </button>
+        <button onclick="copySummaryFromModal()" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl text-sm font-extrabold bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-slate-950 shadow-lg shadow-emerald-500/25 transition cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+          </svg>
+          Αντιγραφή Αποτελεσμάτων Draft
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const INITIAL_BUDGET = 35;
+    const TOTAL_SECTIONS = 11;
+
+    // Season 4 Fresh Random Draw Order: Chelsea -> AC Milan -> Liverpool -> Inter
+    const TEAMS = [
+      {
+        id: 'chelsea',
+        name: 'Chelsea',
+        short: 'CHE',
+        primary: '#034694',
+        secondary: '#DBA111',
+        badgeBg: 'linear-gradient(135deg, #034694 65%, #DBA111 100%)',
+        textAccent: '#60a5fa'
+      },
+      {
+        id: 'milan',
+        name: 'AC Milan',
+        short: 'MIL',
+        primary: '#FB090B',
+        secondary: '#111111',
+        badgeBg: 'linear-gradient(135deg, #FB090B 50%, #111111 50%)',
+        textAccent: '#ff5254'
+      },
+      {
+        id: 'liverpool',
+        name: 'Liverpool',
+        short: 'LIV',
+        primary: '#C8102E',
+        secondary: '#00B2A9',
+        badgeBg: 'linear-gradient(135deg, #C8102E 65%, #00B2A9 100%)',
+        textAccent: '#ff6b81'
+      },
+      {
+        id: 'inter',
+        name: 'Inter',
+        short: 'INT',
+        primary: '#010E80',
+        secondary: '#000000',
+        badgeBg: 'linear-gradient(135deg, #010E80 55%, #000000 100%)',
+        textAccent: '#38bdf8'
+      }
+    ];
+
+    const TIER_LABELS = {
+      1: { label: '$1 Χαμηλή', badgeClass: 'bg-slate-700/60 text-slate-300 border-slate-600' },
+      2: { label: '$2 Καλοί', badgeClass: 'bg-sky-500/15 text-sky-300 border-sky-500/35' },
+      3: { label: '$3 Πολύ καλοί', badgeClass: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35' },
+      4: { label: '$4 World-Class', badgeClass: 'bg-purple-500/20 text-purple-300 border-purple-500/40' },
+      5: { label: '$5 All-Time Legends', badgeClass: 'bg-amber-500/20 text-amber-300 border-amber-400/50' }
+    };
+
+    // 55 Brand-New Active Prime Players for Season 4 (0 Repeats)
+    const SECTIONS = [
+      {
+        number: 1,
+        players: [
+          { id: 's4_1_p1', price: 1, name: 'Lukáš Hrádecký', positions: ['GK'] },
+          { id: 's4_1_p2', price: 2, name: 'Ferland Mendy', positions: ['LB', 'LWB'] },
+          { id: 's4_1_p3', price: 3, name: 'Granit Xhaka', positions: ['CDM', 'CM'] },
+          { id: 's4_1_p4', price: 4, name: 'Bukayo Saka', positions: ['RW', 'RM'] },
+          { id: 's4_1_p5', price: 5, name: 'Lionel Messi', positions: ['RW', 'CAM', 'CF'] }
+        ]
+      },
+      {
+        number: 2,
+        players: [
+          { id: 's4_2_p1', price: 1, name: 'Ben White', positions: ['RB', 'CB'] },
+          { id: 's4_2_p2', price: 2, name: 'Piotr Zieliński', positions: ['CM', 'CAM'] },
+          { id: 's4_2_p3', price: 3, name: 'Luis Díaz', positions: ['LW', 'RW'] },
+          { id: 's4_2_p4', price: 4, name: 'William Saliba', positions: ['CB'] },
+          { id: 's4_2_p5', price: 5, name: 'Kevin De Bruyne', positions: ['CAM', 'CM'] }
+        ]
+      },
+      {
+        number: 3,
+        players: [
+          { id: 's4_3_p1', price: 1, name: 'Chris Wood', positions: ['ST'] },
+          { id: 's4_3_p2', price: 2, name: 'Unai Simón', positions: ['GK'] },
+          { id: 's4_3_p3', price: 3, name: 'Pedro Porro', positions: ['RB', 'RWB'] },
+          { id: 's4_3_p4', price: 4, name: 'Bruno Guimarães', positions: ['CDM', 'CM'] },
+          { id: 's4_3_p5', price: 5, name: 'Vinícius Júnior', positions: ['LW'] }
+        ]
+      },
+      {
+        number: 4,
+        players: [
+          { id: 's4_4_p1', price: 1, name: 'Dan Burn', positions: ['CB', 'LB'] },
+          { id: 's4_4_p2', price: 2, name: 'Youri Tielemans', positions: ['CM', 'CAM'] },
+          { id: 's4_4_p3', price: 3, name: 'Cody Gakpo', positions: ['LW', 'ST'] },
+          { id: 's4_4_p4', price: 4, name: 'Alessandro Bastoni', positions: ['CB'] },
+          { id: 's4_4_p5', price: 5, name: 'Kylian Mbappé', positions: ['ST', 'LW'] }
+        ]
+      },
+      {
+        number: 5,
+        players: [
+          { id: 's4_5_p1', price: 1, name: 'Odysseas Vlachodimos', positions: ['GK'] },
+          { id: 's4_5_p2', price: 2, name: 'Marc Cucurella', positions: ['LB', 'LWB'] },
+          { id: 's4_5_p3', price: 3, name: 'Ademola Lookman', positions: ['LW', 'CF', 'RW'] },
+          { id: 's4_5_p4', price: 4, name: 'Nicolò Barella', positions: ['CM', 'CDM'] },
+          { id: 's4_5_p5', price: 5, name: 'Rodri', positions: ['CDM', 'CM'] }
+        ]
+      },
+      {
+        number: 6,
+        players: [
+          { id: 's4_6_p1', price: 1, name: 'Callum Wilson', positions: ['ST'] },
+          { id: 's4_6_p2', price: 2, name: 'Jonathan Tah', positions: ['CB'] },
+          { id: 's4_6_p3', price: 3, name: 'Dani Olmo', positions: ['CAM', 'LW'] },
+          { id: 's4_6_p4', price: 4, name: 'Achraf Hakimi', positions: ['RB', 'RWB'] },
+          { id: 's4_6_p5', price: 5, name: 'Mohamed Salah', positions: ['RW', 'ST'] }
+        ]
+      },
+      {
+        number: 7,
+        players: [
+          { id: 's4_7_p1', price: 1, name: 'Lucas Vázquez', positions: ['RB', 'RW'] },
+          { id: 's4_7_p2', price: 2, name: 'Éderson', positions: ['CDM', 'CM'] },
+          { id: 's4_7_p3', price: 3, name: 'Ollie Watkins', positions: ['ST'] },
+          { id: 's4_7_p4', price: 4, name: 'Alisson Becker', positions: ['GK'] },
+          { id: 's4_7_p5', price: 5, name: 'Jude Bellingham', positions: ['CAM', 'CM'] }
+        ]
+      },
+      {
+        number: 8,
+        players: [
+          { id: 's4_8_p1', price: 1, name: 'Marten de Roon', positions: ['CDM', 'CM'] },
+          { id: 's4_8_p2', price: 2, name: 'Destiny Udogie', positions: ['LB', 'LWB'] },
+          { id: 's4_8_p3', price: 3, name: 'Jarrod Bowen', positions: ['RW', 'ST'] },
+          { id: 's4_8_p4', price: 4, name: 'Rúben Dias', positions: ['CB'] },
+          { id: 's4_8_p5', price: 5, name: 'Erling Haaland', positions: ['ST'] }
+        ]
+      },
+      {
+        number: 9,
+        players: [
+          { id: 's4_9_p1', price: 1, name: 'Álex Remiro', positions: ['GK'] },
+          { id: 's4_9_p2', price: 2, name: 'Exequiel Palacios', positions: ['CM', 'CDM'] },
+          { id: 's4_9_p3', price: 3, name: 'Marcus Thuram', positions: ['ST', 'LW'] },
+          { id: 's4_9_p4', price: 4, name: 'Theo Hernández', positions: ['LB', 'LWB'] },
+          { id: 's4_9_p5', price: 5, name: 'Lamine Yamal', positions: ['RW'] }
+        ]
+      },
+      {
+        number: 10,
+        players: [
+          { id: 's4_10_p1', price: 1, name: 'Marc Guéhi', positions: ['CB'] },
+          { id: 's4_10_p2', price: 2, name: 'Teun Koopmeiners', positions: ['CM', 'CAM', 'CDM'] },
+          { id: 's4_10_p3', price: 3, name: 'Cole Palmer', positions: ['CAM', 'RW'] },
+          { id: 's4_10_p4', price: 4, name: 'Declan Rice', positions: ['CDM', 'CM'] },
+          { id: 's4_10_p5', price: 5, name: 'Virgil van Dijk', positions: ['CB'] }
+        ]
+      },
+      {
+        number: 11,
+        players: [
+          { id: 's4_11_p1', price: 1, name: 'Sead Kolašinac', positions: ['LB', 'CB'] },
+          { id: 's4_11_p2', price: 2, name: 'Guido Rodríguez', positions: ['CDM'] },
+          { id: 's4_11_p3', price: 3, name: 'Lautaro Martínez', positions: ['ST'] },
+          { id: 's4_11_p4', price: 4, name: 'Federico Valverde', positions: ['CM', 'RM', 'RB'] },
+          { id: 's4_11_p5', price: 5, name: 'Thibaut Courtois', positions: ['GK'] }
+        ]
+      }
+    ];
+
+    // Emergency Random Backup Pool (Fresh active players not in main 55)
+    const BACKUP_PLAYERS = {
+      1: [
+        { name: 'Sofyan Amrabat', positions: ['CDM', 'CM'] },
+        { name: 'Çağlar Söyüncü', positions: ['CB'] },
+        { name: 'Danny Welbeck', positions: ['ST'] },
+        { name: 'Rui Silva', positions: ['GK'] }
+      ],
+      2: [
+        { name: 'Mikel Merino', positions: ['CM', 'CDM'] },
+        { name: 'Pau Torres', positions: ['CB'] },
+        { name: 'Álvaro Morata', positions: ['ST'] },
+        { name: 'Guglielmo Vicario', positions: ['GK'] }
+      ],
+      3: [
+        { name: 'Aurélien Tchouaméni', positions: ['CDM', 'CB'] },
+        { name: 'Pedri', positions: ['CM', 'CAM'] },
+        { name: 'Son Heung-min', positions: ['LW', 'ST'] },
+        { name: 'Jan Oblak', positions: ['GK'] }
+      ],
+      4: [
+        { name: 'Jamal Musiala', positions: ['CAM', 'LW'] },
+        { name: 'Dani Carvajal', positions: ['RB'] },
+        { name: 'Bruno Fernandes', positions: ['CAM', 'CM'] }
+      ],
+      5: [
+        { name: 'Harry Kane', positions: ['ST'] }
+      ]
+    };
+
+    let pickHistory = [];
+    let viewedSectionNumber = 1;
+
+    function getSectionPickOrder(sectionNumber) {
+      const shift = (sectionNumber - 1) % TEAMS.length;
+      const ordered = [];
+      for (let i = 0; i < TEAMS.length; i++) {
+        ordered.push(TEAMS[(shift + i) % TEAMS.length]);
+      }
+      return ordered;
+    }
+
+    function getActiveDraftState() {
+      const totalPicks = pickHistory.length;
+      const isComplete = totalPicks >= TOTAL_SECTIONS * TEAMS.length;
+      if (isComplete) {
+        return {
+          isComplete: true,
+          activeSectionNumber: TOTAL_SECTIONS,
+          pickIndexInSection: 4,
+          activeTeam: null,
+          overallPickNumber: 44
+        };
+      }
+      const activeSectionNumber = Math.floor(totalPicks / TEAMS.length) + 1;
+      const pickIndexInSection = totalPicks % TEAMS.length;
+      const order = getSectionPickOrder(activeSectionNumber);
+      const activeTeam = order[pickIndexInSection];
+
+      return {
+        isComplete: false,
+        activeSectionNumber,
+        pickIndexInSection,
+        activeTeam,
+        overallPickNumber: totalPicks + 1
+      };
+    }
+
+    function getTeamStats(teamId) {
+      const picks = pickHistory
+        .filter(p => p.teamId === teamId)
+        .sort((a, b) => a.sectionNumber - b.sectionNumber);
+
+      const spent = picks.reduce((sum, p) => sum + p.player.price, 0);
+      const remaining = INITIAL_BUDGET - spent;
+      const picksCount = picks.length;
+      const picksLeft = TOTAL_SECTIONS - picksCount;
+      const maxAffordableNext = picksLeft > 0 ? remaining - (picksLeft - 1) : 0;
+
+      let gkCount = 0;
+      let defCount = 0;
+      let midCount = 0;
+      let fwdCount = 0;
+
+      picks.forEach(({ player }) => {
+        const hasGK = player.positions.includes('GK');
+        const primary = player.positions[0];
+        if (hasGK) {
+          gkCount++;
+        } else if (['CB', 'RB', 'LB', 'RWB', 'LWB'].includes(primary)) {
+          defCount++;
+        } else if (['CDM', 'CM', 'CAM', 'RM', 'LM'].includes(primary)) {
+          midCount++;
+        } else {
+          fwdCount++;
+        }
+      });
+
+      return {
+        picks,
+        spent,
+        remaining,
+        picksCount,
+        picksLeft,
+        maxAffordableNext,
+        gkCount,
+        defCount,
+        midCount,
+        fwdCount
+      };
+    }
+
+    function getPickForPlayer(playerId) {
+      return pickHistory.find(p => p.player.id === playerId) || null;
+    }
+
+    function getTeamById(teamId) {
+      return TEAMS.find(t => t.id === teamId);
+    }
+
+    function makePick(playerId) {
+      const state = getActiveDraftState();
+      if (state.isComplete) return;
+
+      if (viewedSectionNumber !== state.activeSectionNumber) {
+        viewedSectionNumber = state.activeSectionNumber;
+        render();
+        return;
+      }
+
+      const section = SECTIONS.find(s => s.number === state.activeSectionNumber);
+      const player = section.players.find(p => p.id === playerId);
+      if (!player) return;
+
+      if (getPickForPlayer(playerId)) return;
+
+      const teamStats = getTeamStats(state.activeTeam.id);
+      if (player.price > teamStats.maxAffordableNext) return;
+
+      pickHistory.push({
+        sectionNumber: state.activeSectionNumber,
+        teamId: state.activeTeam.id,
+        player
+      });
+
+      const nextState = getActiveDraftState();
+      viewedSectionNumber = nextState.activeSectionNumber;
+
+      render();
+    }
+
+    function drawRandomBackupPlayer() {
+      const state = getActiveDraftState();
+      if (state.isComplete) return;
+
+      const teamStats = getTeamStats(state.activeTeam.id);
+      const targetPrice = Math.min(5, Math.max(1, teamStats.maxAffordableNext));
+      const usedNames = new Set(pickHistory.map(p => p.player.name));
+      const pool = (BACKUP_PLAYERS[targetPrice] || BACKUP_PLAYERS[1]).filter(p => !usedNames.has(p.name));
+      const chosen = pool.length > 0
+        ? pool[Math.floor(Math.random() * pool.length)]
+        : { name: 'Emergency Reserve Player', positions: ['CM'] };
+
+      const backupPlayer = {
+        id: `backup_s4_${state.activeSectionNumber}_${Date.now()}`,
+        price: targetPrice,
+        name: chosen.name,
+        positions: chosen.positions,
+        isRandomBackup: true
+      };
+
+      pickHistory.push({
+        sectionNumber: state.activeSectionNumber,
+        teamId: state.activeTeam.id,
+        player: backupPlayer
+      });
+
+      const nextState = getActiveDraftState();
+      viewedSectionNumber = nextState.activeSectionNumber;
+
+      render();
+      showToast(`🎲 Κληρώθηκε για ${state.activeTeam.name}: ${backupPlayer.name} ($${targetPrice})`);
+    }
+
+    function undoLastPick() {
+      if (pickHistory.length === 0) return;
+      pickHistory.pop();
+      const state = getActiveDraftState();
+      viewedSectionNumber = state.activeSectionNumber;
+      render();
+      showToast('Η τελευταία επιλογή αναιρέθηκε.');
+    }
+
+    function selectViewedSection(sectionNum) {
+      viewedSectionNumber = sectionNum;
+      render();
+    }
+
+    function generateRostersText() {
+      const lines = [];
+      lines.push('🏆 FOOTBALL CHAMPIONS LEAGUE DRAFT — SEASON 4 ΤΕΛΙΚΑ ΡΟΣΤΕΡ (ACTIVE PLAYERS - PRIME)');
+      lines.push('==================================================================================');
+
+      TEAMS.forEach(team => {
+        const stats = getTeamStats(team.id);
+        lines.push(`\n🛡️ ${team.name.toUpperCase()} | Επιλογές: ${stats.picksCount}/11 | Ξοδεύτηκαν: $${stats.spent}/$${INITIAL_BUDGET} | Υπόλοιπο: $${stats.remaining}`);
+        if (stats.picks.length === 0) {
+          lines.push('   (Καμία επιλογή ακόμα)');
+        } else {
+          stats.picks.forEach(p => {
+            const extra = p.player.isRandomBackup ? ' [Random Backup]' : '';
+            lines.push(`   • Section ${p.sectionNumber}: ${p.player.name} (${p.player.positions.join('/')}) — $${p.player.price}${extra}`);
+          });
+        }
+        if (stats.picksCount === 11 && stats.gkCount === 0) {
+          lines.push('   ⚠️ ΠΡΟΣΟΧΗ: Η ομάδα ολοκλήρωσε το Draft χωρίς φυσικό GK!');
+        }
+      });
+
+      lines.push('\n==================================================================================');
+      lines.push('✅ Επιβεβαιώνουμε τις ενδεκάδες της Σεζόν 4! Ξεκίνα την τακτική ανάλυση και το Champions League Simulation (36 ομάδες).');
+      return lines.join('\n');
+    }
+
+    function copyTextToClipboard(text, successMsg) {
+      const fallbackCopy = () => {
+        const tempTextArea = document.createElement('textarea');
+        tempTextArea.value = text;
+        tempTextArea.style.position = 'fixed';
+        tempTextArea.style.left = '-9999px';
+        document.body.appendChild(tempTextArea);
+        tempTextArea.select();
+        try {
+          document.execCommand('copy');
+          showToast(successMsg);
+        } catch (err) {
+          showToast('Αδυναμία αυτόματης αντιγραφής. Επιλέξτε το κείμενο χειροκίνητα.');
+        }
+        document.body.removeChild(tempTextArea);
+      };
+
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text)
+          .then(() => showToast(successMsg))
+          .catch(() => fallbackCopy());
+      } else {
+        fallbackCopy();
+      }
+    }
+
+    function copyAllRosters() {
+      const text = generateRostersText();
+      copyTextToClipboard(text, 'Όλα τα ρόστερ της Σεζόν 4 αντιγράφηκαν στο πρόχειρο!');
+    }
+
+    function openSummaryModal() {
+      const modal = document.getElementById('summary-modal');
+      const textarea = document.getElementById('summary-textarea');
+      textarea.value = generateRostersText();
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeSummaryModal() {
+      const modal = document.getElementById('summary-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function copySummaryFromModal() {
+      const textarea = document.getElementById('summary-textarea');
+      copyTextToClipboard(textarea.value, 'Τα αποτελέσματα αντιγράφηκαν! Επικολλήστε τα στη συνομιλία.');
+    }
+
+    let toastTimeout = null;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      const msgEl = document.getElementById('toast-message');
+      msgEl.textContent = msg;
+      toast.classList.remove('translate-y-24', 'opacity-0');
+      toast.classList.add('translate-y-0', 'opacity-100');
+
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.remove('translate-y-0', 'opacity-100');
+        toast.classList.add('translate-y-24', 'opacity-0');
+      }, 3000);
+    }
+
+    function render() {
+      const state = getActiveDraftState();
+
+      document.getElementById('header-section-counter').textContent = state.isComplete
+        ? 'Ολοκληρώθηκε (11/11)'
+        : `Section ${state.activeSectionNumber} / ${TOTAL_SECTIONS}`;
+
+      document.getElementById('header-pick-counter').textContent = state.isComplete
+        ? '44 / 44 Picks'
+        : `Pick ${state.overallPickNumber} / 44`;
+
+      document.getElementById('undo-btn').disabled = pickHistory.length === 0;
+
+      renderOnTheClockBanner(state);
+      renderSectionNavigation(state);
+      renderDraftArena(state);
+      renderTeamsGrid(state);
+    }
+
+    function renderOnTheClockBanner(state) {
+      const container = document.getElementById('on-the-clock-banner');
+
+      if (state.isComplete) {
+        container.innerHTML = `
+          <div class="flex flex-col md:flex-row items-center justify-between gap-4 bg-gradient-to-r from-emerald-950/80 via-slate-900 to-amber-950/60 border border-emerald-500/40 rounded-2xl p-4">
+            <div class="flex items-center gap-3.5 text-center md:text-left">
+              <div class="w-11 h-11 rounded-xl bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center text-emerald-300 shrink-0 mx-auto md:mx-0">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+              </div>
+              <div>
+                <div class="text-xs font-extrabold uppercase tracking-widest text-emerald-400">ΟΛΕΣ ΟΙ ΕΠΙΛΟΓΕΣ ΟΛΟΚΛΗΡΩΘΗΚΑΝ (44/44)</div>
+                <div class="text-sm sm:text-base font-bold text-white">Και οι 4 ομάδες συμπλήρωσαν τις ενδεκάδες τους για τη Σεζόν 4!</div>
+              </div>
+            </div>
+            <button onclick="openSummaryModal()"
+              class="sim-btn-glow w-full md:w-auto px-6 py-3.5 rounded-xl font-black text-sm sm:text-base tracking-wide uppercase bg-gradient-to-r from-emerald-400 via-teal-400 to-amber-300 text-slate-950 hover:brightness-110 transition cursor-pointer shrink-0">
+              START CHAMPIONS LEAGUE SIMULATION
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      const activeTeam = state.activeTeam;
+      const stats = getTeamStats(activeTeam.id);
+
+      container.innerHTML = `
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 bg-slate-950/75 border border-amber-400/40 rounded-2xl p-3.5 sm:p-4 shadow-inner">
+          <div class="flex items-center gap-3.5">
+            <div class="w-11 h-11 rounded-xl flex items-center justify-center font-black text-xs text-white shadow-lg border border-white/20 shrink-0"
+                 style="background: ${activeTeam.badgeBg};">
+              ${activeTeam.short}
+            </div>
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-widest text-amber-400">
+                  <span class="w-2 h-2 rounded-full bg-amber-400 animate-ping"></span>
+                  ΣΕΙΡΑ ΕΠΙΛΟΓΗΣ (ON THE CLOCK)
+                </span>
+              </div>
+              <div class="text-lg sm:text-xl font-black text-white tracking-tight">
+                ${activeTeam.name}
+                <span class="text-xs sm:text-sm font-medium text-slate-400 ml-1.5">• Section ${state.activeSectionNumber} (Pick ${state.pickIndexInSection + 1}/4)</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+            <div class="px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-800 text-xs">
+              <span class="text-slate-400">Διαθέσιμο Budget:</span>
+              <strong class="text-emerald-400 text-sm ml-1">$${stats.remaining}</strong>
+            </div>
+            <div class="px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-800 text-xs">
+              <span class="text-slate-400">Μέγιστο Επιτρεπτό Pick:</span>
+              <strong class="text-amber-300 text-sm ml-1">$${Math.min(5, stats.maxAffordableNext)}</strong>
+            </div>
+            <div class="px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-800 text-xs">
+              <span class="text-slate-400">Υπόλοιπες Θέσεις:</span>
+              <strong class="text-white text-sm ml-1">${stats.picksLeft}</strong>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderSectionNavigation(state) {
+      const pillsContainer = document.getElementById('section-pills');
+      const orderBar = document.getElementById('section-order-bar');
+      const viewingBadge = document.getElementById('viewing-badge');
+
+      if (state.isComplete) {
+        viewingBadge.textContent = `Προβολή Section ${viewedSectionNumber}`;
+        viewingBadge.className = 'text-xs font-semibold px-2.5 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';
+      } else if (viewedSectionNumber === state.activeSectionNumber) {
+        viewingBadge.textContent = `Ενεργό Section (${viewedSectionNumber})`;
+        viewingBadge.className = 'text-xs font-semibold px-2.5 py-0.5 rounded-md bg-amber-500/20 text-amber-300 border border-amber-500/30';
+      } else {
+        viewingBadge.innerHTML = `Προεπισκόπηση Section ${viewedSectionNumber} <button onclick="selectViewedSection(${state.activeSectionNumber})" class="underline ml-1 text-white hover:text-amber-300 cursor-pointer">(Επιστροφή στο ${state.activeSectionNumber})</button>`;
+        viewingBadge.className = 'text-xs font-semibold px-2.5 py-0.5 rounded-md bg-blue-500/20 text-blue-300 border border-blue-500/30';
+      }
+
+      pillsContainer.innerHTML = SECTIONS.map(sec => {
+        const picksInSec = pickHistory.filter(p => p.sectionNumber === sec.number).length;
+        const isDone = picksInSec === 4;
+        const isActive = !state.isComplete && sec.number === state.activeSectionNumber;
+        const isViewed = sec.number === viewedSectionNumber;
+
+        let baseStyle = 'bg-slate-950/60 border-slate-800 text-slate-400 hover:border-slate-600';
+        if (isActive) {
+          baseStyle = 'bg-amber-500/15 border-amber-400 text-amber-300 shadow-md shadow-amber-500/10';
+        } else if (isDone) {
+          baseStyle = 'bg-emerald-500/10 border-emerald-500/40 text-emerald-300';
+        }
+
+        const ringStyle = isViewed ? 'ring-2 ring-white/70' : '';
+
+        return `
+          <button onclick="selectViewedSection(${sec.number})"
+            class="flex items-center justify-between px-2.5 py-2 rounded-xl border text-xs font-bold transition cursor-pointer ${baseStyle} ${ringStyle}">
+            <span>Sec ${sec.number}</span>
+            ${isDone
+              ? '<svg class="w-3.5 h-3.5 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>'
+              : isActive
+                ? `<span class="text-[10px] font-extrabold text-amber-400">${picksInSec}/4</span>`
+                : '<span class="text-[10px] text-slate-600">0/4</span>'
+            }
+          </button>
+        `;
+      }).join('');
+
+      const order = getSectionPickOrder(viewedSectionNumber);
+      const picksInViewed = pickHistory.filter(p => p.sectionNumber === viewedSectionNumber);
+
+      orderBar.innerHTML = `
+        <span class="text-slate-400 font-semibold mr-1">Σειρά Sec ${viewedSectionNumber}:</span>
+        ${order.map((team, idx) => {
+          const teamPick = picksInViewed.find(p => p.teamId === team.id);
+          const isCurrentTurn = !state.isComplete &&
+                                viewedSectionNumber === state.activeSectionNumber &&
+                                idx === state.pickIndexInSection;
+
+          let chipClass = 'bg-slate-900/90 border-slate-800 text-slate-400';
+          if (teamPick) {
+            chipClass = 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300';
+          } else if (isCurrentTurn) {
+            chipClass = 'bg-amber-500/20 border-amber-400 text-white font-extrabold shadow-sm';
+          }
+
+          return `
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border ${chipClass}">
+              <span class="w-2 h-2 rounded-full" style="background:${team.primary}"></span>
+              <span>${idx + 1}. ${team.name}</span>
+              ${teamPick ? '<span class="text-[10px] text-emerald-400">✓</span>' : ''}
+            </span>
+            ${idx < order.length - 1 ? '<span class="text-slate-600">→</span>' : ''}
+          `;
+        }).join('')}
+      `;
+    }
+
+    function renderDraftArena(state) {
+      const arena = document.getElementById('draft-arena');
+      const section = SECTIONS.find(s => s.number === viewedSectionNumber);
+      const isViewingActiveSection = !state.isComplete && viewedSectionNumber === state.activeSectionNumber;
+      const activeTeamStats = isViewingActiveSection ? getTeamStats(state.activeTeam.id) : null;
+
+      let topCompletionBanner = '';
+      if (state.isComplete) {
+        topCompletionBanner = `
+          <div class="mb-6 p-5 rounded-2xl bg-gradient-to-r from-emerald-900/40 via-ucl-card to-amber-900/30 border border-emerald-400/50 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div>
+              <h3 class="text-lg sm:text-xl font-black text-white">Το Draft της Σεζόν 4 Ολοκληρώθηκε!</h3>
+              <p class="text-xs sm:text-sm text-slate-300 mt-0.5">Πατήστε το κουμπί για να εξάγετε τα ρόστερ και να ξεκινήσει η προσομοίωση του Champions League.</p>
+            </div>
+            <button onclick="openSummaryModal()"
+              class="sim-btn-glow w-full sm:w-auto px-7 py-4 rounded-2xl font-black text-sm sm:text-base uppercase tracking-wider bg-gradient-to-r from-emerald-400 via-teal-300 to-amber-300 text-slate-950 hover:scale-[1.02] transition cursor-pointer shrink-0">
+              START CHAMPIONS LEAGUE SIMULATION
+            </button>
+          </div>
+        `;
+      }
+
+      const cardsHtml = section.players.map(player => {
+        const existingPick = getPickForPlayer(player.id);
+        const pickedByTeam = existingPick ? getTeamById(existingPick.teamId) : null;
+        const tierInfo = TIER_LABELS[player.price];
+
+        const isBudgetLocked = isViewingActiveSection && !existingPick && (player.price > activeTeamStats.maxAffordableNext);
+        const isPreviewLocked = !isViewingActiveSection && !existingPick;
+
+        let cardBorder = 'border-ucl-border hover:border-blue-400/60 bg-ucl-card/90';
+        if (pickedByTeam) {
+          cardBorder = 'border-emerald-500/70 bg-emerald-950/25';
+        } else if (isBudgetLocked) {
+          cardBorder = 'border-rose-500/35 bg-slate-950/75 opacity-75';
+        } else if (isPreviewLocked) {
+          cardBorder = 'border-slate-800 bg-slate-950/60 opacity-85';
+        }
+
+        let actionHtml = '';
+        if (pickedByTeam) {
+          actionHtml = `
+            <div class="w-full py-2.5 px-3 rounded-xl bg-emerald-500/20 border border-emerald-500/50 text-emerald-300 text-xs font-extrabold flex items-center justify-center gap-1.5">
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+              <span class="truncate">ΕΠΙΛΕΧΘΗΚΕ: ${pickedByTeam.name}</span>
+            </div>
+          `;
+        } else if (isBudgetLocked) {
+          actionHtml = `
+            <div class="w-full py-2 px-2.5 rounded-xl bg-rose-500/15 border border-rose-500/35 text-rose-300 text-[11px] font-bold text-center leading-tight">
+              🔒 ΚΛΕΙΔΩΜΕΝΟ (Budget)<br/>
+              <span class="text-[10px] font-normal text-rose-300/80">Απαιτείται $1/υπόλοιπο pick</span>
+            </div>
+          `;
+        } else if (isViewingActiveSection) {
+          actionHtml = `
+            <button onclick="makePick('${player.id}')"
+              class="w-full py-2.5 px-3 rounded-xl font-extrabold text-xs sm:text-sm text-white shadow-lg transition transform active:scale-95 hover:brightness-110 cursor-pointer flex items-center justify-center gap-1.5 border border-white/20"
+              style="background: ${state.activeTeam.primary};">
+              <span>Επιλογή για ${state.activeTeam.name}</span>
+            </button>
+          `;
+        } else {
+          actionHtml = `
+            <div class="w-full py-2.5 px-3 rounded-xl bg-slate-800/80 border border-slate-700 text-slate-400 text-xs font-semibold text-center">
+              ${state.isComplete ? 'Μη επιλεγμένος' : 'Προεπισκόπηση Section'}
+            </div>
+          `;
+        }
+
+        return `
+          <div class="rounded-2xl border p-4 flex flex-col justify-between transition-all duration-200 shadow-lg ${cardBorder}">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <span class="inline-flex items-center justify-center w-9 h-9 rounded-xl font-black text-base bg-slate-950 border border-white/15 text-amber-400 shadow">
+                  $${player.price}
+                </span>
+                <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold border ${tierInfo.badgeClass}">
+                  ${tierInfo.label}
+                </span>
+              </div>
+
+              <h3 class="text-base sm:text-lg font-extrabold text-white tracking-tight leading-snug mb-2">
+                ${player.name}
+              </h3>
+
+              <div class="flex flex-wrap gap-1.5 mb-4">
+                ${player.positions.map(pos => {
+                  let posColor = 'bg-slate-800 text-slate-200 border-slate-700';
+                  if (pos === 'GK') posColor = 'bg-amber-500/20 text-amber-300 border-amber-500/40';
+                  else if (['CB', 'RB', 'LB', 'RWB', 'LWB'].includes(pos)) posColor = 'bg-blue-500/20 text-blue-300 border-blue-500/40';
+                  else if (['CDM', 'CM', 'CAM', 'RM', 'LM'].includes(pos)) posColor = 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40';
+                  else posColor = 'bg-rose-500/20 text-rose-300 border-rose-500/40';
+                  return `<span class="px-2 py-0.5 rounded-md text-xs font-extrabold border ${posColor}">${pos}</span>`;
+                }).join('')}
+              </div>
+            </div>
+
+            <div class="pt-2 border-t border-white/5">
+              ${actionHtml}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      let randomBackupBanner = '';
+      if (isViewingActiveSection && activeTeamStats.maxAffordableNext >= 1) {
+        const hasAffordableOption = section.players.some(
+          p => !getPickForPlayer(p.id) && p.price <= activeTeamStats.maxAffordableNext
+        );
+        if (!hasAffordableOption) {
+          const targetPrice = Math.min(5, Math.max(1, activeTeamStats.maxAffordableNext));
+          randomBackupBanner = `
+            <div class="mt-4 p-4 rounded-2xl bg-amber-500/10 border border-amber-400/50 flex flex-col sm:flex-row items-center justify-between gap-3">
+              <div class="text-xs sm:text-sm text-amber-200">
+                <strong class="text-amber-300">⚠️ Δεν υπάρχει διαθέσιμος παίκτης εντός budget ($${targetPrice})</strong> για την ομάδα <strong>${state.activeTeam.name}</strong> σε αυτό το Section.
+              </div>
+              <button onclick="drawRandomBackupPlayer()"
+                class="w-full sm:w-auto px-5 py-2.5 rounded-xl font-extrabold text-xs sm:text-sm bg-gradient-to-r from-amber-400 to-yellow-500 text-slate-950 hover:brightness-110 transition cursor-pointer shrink-0 shadow-lg">
+                🎲 Κλήρωση Τυχαίου Παίκτη ($${targetPrice})
+              </button>
+            </div>
+          `;
+        }
+      }
+
+      arena.innerHTML = `
+        ${topCompletionBanner}
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+          <div>
+            <h2 class="text-lg sm:text-xl font-black text-white flex items-center gap-2">
+              <span class="text-amber-400">SECTION ${section.number}</span>
+              <span class="text-slate-500">/ 11</span>
+            </h2>
+            <p class="text-xs text-slate-400">Επιλέξτε έναν ποδοσφαιριστή ($1 – $5). Οι παίκτες κλειδώνουν αυτόματα μόλις επιλεγούν.</p>
+          </div>
+          ${isViewingActiveSection ? `
+            <div class="text-xs font-semibold text-slate-300 bg-slate-950/70 px-3 py-1.5 rounded-xl border border-ucl-border">
+              Διαθέσιμο όριο για <strong class="text-white">${state.activeTeam.name}</strong>: <span class="text-amber-400 font-extrabold">$${Math.min(5, activeTeamStats.maxAffordableNext)}</span>
+            </div>
+          ` : ''}
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
+          ${cardsHtml}
+        </div>
+        ${randomBackupBanner}
+      `;
+    }
+
+    function renderTeamsGrid(state) {
+      const grid = document.getElementById('teams-grid');
+
+      grid.innerHTML = TEAMS.map(team => {
+        const stats = getTeamStats(team.id);
+        const isCurrentTurn = !state.isComplete && state.activeTeam.id === team.id;
+        const pctRemaining = Math.max(0, Math.min(100, (stats.remaining / INITIAL_BUDGET) * 100));
+
+        let barColor = 'bg-emerald-500';
+        if (stats.remaining <= 6) barColor = 'bg-rose-500';
+        else if (stats.remaining <= 14) barColor = 'bg-amber-400';
+
+        const showGkWarning = (state.activeSectionNumber >= 9 || state.isComplete) && stats.gkCount === 0;
+
+        const rosterListHtml = stats.picks.length === 0
+          ? `<div class="py-8 text-center text-xs text-slate-500 italic">Δεν έχουν γίνει επιλογές ακόμη</div>`
+          : stats.picks.map(p => `
+              <div class="flex items-center justify-between gap-2 py-1.5 px-2.5 rounded-lg bg-slate-950/60 border border-slate-800/80 text-xs">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="text-[10px] font-bold text-slate-500 w-5 shrink-0">S${p.sectionNumber}</span>
+                  <span class="font-bold text-slate-100 truncate">${p.player.name}${p.player.isRandomBackup ? ' 🎲' : ''}</span>
+                  <span class="text-[10px] font-semibold px-1.5 py-0.2 rounded bg-slate-800 text-slate-300 shrink-0">${p.player.positions.join('/')}</span>
+                </div>
+                <span class="font-extrabold text-amber-400 shrink-0">$${p.player.price}</span>
+              </div>
+            `).join('');
+
+        return `
+          <div class="rounded-2xl border p-4 flex flex-col justify-between transition-all ${
+            isCurrentTurn
+              ? 'bg-ucl-card border-amber-400 shadow-xl shadow-amber-500/10 ring-1 ring-amber-400/50'
+              : 'bg-ucl-navy/90 border-ucl-border'
+          }">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <div class="w-9 h-9 rounded-xl flex items-center justify-center font-black text-[11px] text-white border border-white/20 shrink-0 shadow"
+                       style="background: ${team.badgeBg};">
+                    ${team.short}
+                  </div>
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-1.5">
+                      <h3 class="font-extrabold text-base text-white truncate">${team.name}</h3>
+                      ${isCurrentTurn ? '<span class="w-2 h-2 rounded-full bg-amber-400 animate-ping shrink-0"></span>' : ''}
+                    </div>
+                    <div class="text-[11px] text-slate-400 font-medium">
+                      Επιλογές: <strong class="text-white">${stats.picksCount}/11</strong>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="text-right shrink-0">
+                  <div class="text-[10px] uppercase text-slate-400 font-semibold">Υπόλοιπο</div>
+                  <div class="text-lg font-black text-emerald-400 leading-none">$${stats.remaining}</div>
+                </div>
+              </div>
+
+              <div class="mb-3">
+                <div class="flex justify-between text-[11px] text-slate-400 mb-1">
+                  <span>Ξοδεύτηκαν: <strong class="text-slate-200">$${stats.spent}</strong> / $${INITIAL_BUDGET}</span>
+                  <span>Max Pick: <strong class="text-amber-300">$${Math.min(5, stats.maxAffordableNext)}</strong></span>
+                </div>
+                <div class="w-full h-2 bg-slate-950 rounded-full overflow-hidden border border-slate-800">
+                  <div class="h-full transition-all duration-300 ${barColor}" style="width: ${pctRemaining}%"></div>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-4 gap-1.5 mb-3 text-center">
+                <div class="bg-slate-950/70 border border-slate-800 rounded-lg py-1">
+                  <div class="text-[10px] text-amber-400 font-bold">GK</div>
+                  <div class="text-xs font-extrabold text-white">${stats.gkCount}</div>
+                </div>
+                <div class="bg-slate-950/70 border border-slate-800 rounded-lg py-1">
+                  <div class="text-[10px] text-blue-400 font-bold">DEF</div>
+                  <div class="text-xs font-extrabold text-white">${stats.defCount}</div>
+                </div>
+                <div class="bg-slate-950/70 border border-slate-800 rounded-lg py-1">
+                  <div class="text-[10px] text-emerald-400 font-bold">MID</div>
+                  <div class="text-xs font-extrabold text-white">${stats.midCount}</div>
+                </div>
+                <div class="bg-slate-950/70 border border-slate-800 rounded-lg py-1">
+                  <div class="text-[10px] text-rose-400 font-bold">FWD</div>
+                  <div class="text-xs font-extrabold text-white">${stats.fwdCount}</div>
+                </div>
+              </div>
+
+              ${showGkWarning ? `
+                <div class="mb-3 px-3 py-2 rounded-xl bg-amber-500/15 border border-amber-500/50 text-amber-200 text-xs font-semibold flex items-center gap-2">
+                  <span>⚠️</span>
+                  <span>Προειδοποίηση: Δεν έχετε επιλέξει GK!</span>
+                </div>
+              ` : ''}
+
+              <div class="space-y-1.5 max-h-[320px] overflow-y-auto pr-0.5">
+                ${rosterListHtml}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      render();
+    });
+  </script>
+</body>
+</html>
